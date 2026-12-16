@@ -1,1134 +1,306 @@
-// Farm2Spice - Interactive JavaScript Functionality
+/* Farm2Spice website script */
+{
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const range = (v, a, b) => clamp((v - a) / (b - a));
+  const easeOutCubic = (t) => 1 - (1 - t) ** 3;
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-document.addEventListener('DOMContentLoaded', function() {
-    
-    // Smooth Scrolling for Navigation Links
-    function initSmoothScrolling() {
-        const navLinks = document.querySelectorAll('a[href^="#"]');
-        
-        navLinks.forEach(link => {
-            link.addEventListener('click', function(e) {
-                e.preventDefault();
-                const targetId = this.getAttribute('href').substring(1);
-                const targetSection = document.getElementById(targetId);
-                
-                if (targetSection) {
-                    const headerHeight = document.querySelector('.header').offsetHeight;
-                    const targetPosition = targetSection.offsetTop - headerHeight;
-                    
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
-                }
-            });
-        });
-    }
-    
-    // Active Navigation Link Highlighting
-    function initActiveNavigation() {
-        const sections = document.querySelectorAll('section[id]');
-        const navLinks = document.querySelectorAll('.nav-link');
-        
-        function updateActiveNav() {
-            let current = '';
-            const scrollY = window.scrollY;
-            const headerHeight = document.querySelector('.header').offsetHeight;
-            
-            sections.forEach(section => {
-                const sectionTop = section.offsetTop - headerHeight - 100;
-                const sectionHeight = section.offsetHeight;
-                
-                if (scrollY >= sectionTop && scrollY < sectionTop + sectionHeight) {
-                    current = section.getAttribute('id');
-                }
-            });
-            
-            navLinks.forEach(link => {
-                link.classList.remove('active');
-                if (link.getAttribute('href') === `#${current}`) {
-                    link.classList.add('active');
-                }
-            });
-        }
-        
-        window.addEventListener('scroll', updateActiveNav);
-        updateActiveNav(); // Initial call
-    }
-    
-    // Mobile Menu Toggle
-    function initMobileMenu() {
-        const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-        const navigation = document.querySelector('.navigation');
-        
-        if (mobileMenuBtn && navigation) {
-            mobileMenuBtn.addEventListener('click', function() {
-                navigation.classList.toggle('mobile-active');
-                this.classList.toggle('active');
-                
-                // Toggle icon
-                const icon = this.querySelector('i');
-                if (this.classList.contains('active')) {
-                    icon.className = 'fas fa-times';
-                } else {
-                    icon.className = 'fas fa-bars';
-                }
-            });
-            
-            // Close mobile menu when clicking on nav links
-            const navLinks = navigation.querySelectorAll('.nav-link');
-            navLinks.forEach(link => {
-                link.addEventListener('click', () => {
-                    navigation.classList.remove('mobile-active');
-                    mobileMenuBtn.classList.remove('active');
-                    mobileMenuBtn.querySelector('i').className = 'fas fa-bars';
-                });
-            });
-        }
-    }
-    
-    // Header Scroll Effect
-    function initHeaderScrollEffect() {
-        const header = document.querySelector('.header');
-        
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 100) {
-                header.classList.add('scrolled');
-            } else {
-                header.classList.remove('scrolled');
-            }
-        });
-    }
-    
-    // Animated Counter for Statistics
-    function initAnimatedCounters() {
-        const statNumbers = document.querySelectorAll('.stat-number');
-        
-        function animateCounter(element) {
-            const target = parseInt(element.textContent.replace(/\D/g, ''));
-            const suffix = element.textContent.replace(/\d/g, '');
-            let current = 0;
-            const increment = target / 100;
-            const timer = setInterval(function() {
-                current += increment;
-                if (current >= target) {
-                    current = target;
-                    clearInterval(timer);
-                }
-                element.textContent = Math.floor(current) + suffix;
-            }, 20);
-        }
-        
-        // Intersection Observer for triggering animations
-        const observer = new IntersectionObserver(function(entries) {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    animateCounter(entry.target);
-                    observer.unobserve(entry.target);
-                }
-            });
-        });
-        
-        statNumbers.forEach(number => {
-            observer.observe(number);
-        });
-    }
-    
-    // Form Handling
-    function initFormHandling() {
-        const exportForm = document.getElementById('export-form');
-        
-        if (exportForm) {
-            exportForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                // Get form data
-                const formData = new FormData(exportForm);
-                const formObject = {};
-                formData.forEach((value, key) => {
-                    formObject[key] = value;
-                });
-                
-                // Show loading state
-                const submitBtn = exportForm.querySelector('button[type="submit"]');
-                const originalText = submitBtn.textContent;
-                submitBtn.textContent = 'Sending...';
-                submitBtn.disabled = true;
-                
-                // Simulate form submission (replace with actual API call)
-                setTimeout(function() {
-                    // Success message
-                    showNotification('Export inquiry sent successfully! We will contact you within 24 hours.', 'success');
-                    
-                    // Reset form
-                    exportForm.reset();
-                    submitBtn.textContent = originalText;
-                    submitBtn.disabled = false;
-                }, 2000);
-                
-                // In a real implementation, you would send the data to your server
-                console.log('Export Form Data:', formObject);
-            });
-        }
-    }
-    
-    // Notification System
-    function showNotification(message, type = 'info') {
-        // Remove existing notifications
-        const existingNotification = document.querySelector('.notification');
-        if (existingNotification) {
-            existingNotification.remove();
-        }
-        
-        // Create notification element
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.innerHTML = `
-            <div class="notification-content">
-                <span class="notification-message">${message}</span>
-                <button class="notification-close">&times;</button>
-            </div>
-        `;
-        
-        // Add to page
-        document.body.appendChild(notification);
-        
-        // Show notification
-        setTimeout(() => notification.classList.add('show'), 100);
-        
-        // Auto remove after 5 seconds
-        setTimeout(() => {
-            notification.classList.remove('show');
-            setTimeout(() => notification.remove(), 300);
-        }, 5000);
-        
-        // Close button functionality
-        notification.querySelector('.notification-close').addEventListener('click', () => {
-            notification.classList.remove('show');
-            setTimeout(() => notification.remove(), 300);
-        });
-    }
-    
-    // Scroll to Top Functionality
-    function initScrollToTop() {
-        // Create scroll to top button
-        const scrollTopBtn = document.createElement('button');
-        scrollTopBtn.className = 'scroll-to-top';
-        scrollTopBtn.innerHTML = '<i class="fas fa-arrow-up"></i>';
-        scrollTopBtn.setAttribute('aria-label', 'Scroll to top');
-        document.body.appendChild(scrollTopBtn);
-        
-        // Show/hide button based on scroll position
-        window.addEventListener('scroll', function() {
-            if (window.scrollY > 500) {
-                scrollTopBtn.classList.add('show');
-            } else {
-                scrollTopBtn.classList.remove('show');
-            }
-        });
-        
-        // Scroll to top when clicked
-        scrollTopBtn.addEventListener('click', function() {
-            window.scrollTo({
-                top: 0,
-                behavior: 'smooth'
-            });
-        });
-    }
-    
-    // Intersection Observer for Animations
-    function initScrollAnimations() {
-        const animatedElements = document.querySelectorAll('.reason-item, .product-card, .contact-detail');
-        
-        const observer = new IntersectionObserver(function(entries) {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate-in');
-                }
-            });
-        }, {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        });
-        
-        animatedElements.forEach(element => {
-            observer.observe(element);
-        });
-    }
-    
-    // Floating Contact Widgets Analytics
-    function initContactTracking() {
-        const contactWidgets = document.querySelectorAll('.contact-widget');
-        
-        contactWidgets.forEach(widget => {
-            widget.addEventListener('click', function() {
-                const contactType = this.classList.contains('phone') ? 'phone' :
-                                  this.classList.contains('whatsapp') ? 'whatsapp' : 'email';
-                
-                // Track contact method usage (replace with actual analytics)
-                console.log(`Contact method used: ${contactType}`);
-                
-                // You can integrate with Google Analytics or other tracking systems here
-                if (typeof gtag !== 'undefined') {
-                    gtag('event', 'contact_click', {
-                        contact_method: contactType,
-                        event_category: 'engagement'
-                    });
-                }
-            });
-        });
-    }
-    
-    // Product Quote Buttons
-    function initProductQuotes() {
-        const quoteButtons = document.querySelectorAll('.product-card .btn');
-        
-        quoteButtons.forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.preventDefault();
-                
-                // Get product name from the card
-                const productCard = this.closest('.product-card');
-                const productName = productCard.querySelector('h3').textContent;
-                
-                // Scroll to contact form and pre-fill product selection
-                const contactForm = document.getElementById('export-form');
-                const productSelect = contactForm.querySelector('select[name="product"]');
-                
-                // Map product names to select values
-                const productMapping = {
-                    'Premium Turmeric': 'turmeric',
-                    'Fresh Ginger': 'ginger',
-                    'Chili Peppers': 'chili'
-                };
-                
-                if (productSelect && productMapping[productName]) {
-                    productSelect.value = productMapping[productName];
-                }
-                
-                // Scroll to contact form
-                const contactSection = document.getElementById('contact');
-                if (contactSection) {
-                    const headerHeight = document.querySelector('.header').offsetHeight;
-                    const targetPosition = contactSection.offsetTop - headerHeight;
-                    
-                    window.scrollTo({
-                        top: targetPosition,
-                        behavior: 'smooth'
-                    });
-                }
-                
-                // Show notification
-                showNotification(`Quote request for ${productName}. Please fill out the form below.`, 'info');
-            });
-        });
-    }
-    
-    // Enhanced Form Analytics
-    function initAdvancedFormTracking() {
-        const form = document.getElementById('export-form');
-        if (!form) return;
-        
-        // Track form field interactions
-        const formFields = form.querySelectorAll('input, select, textarea');
-        const formAnalytics = {
-            startTime: null,
-            fieldInteractions: {},
-            abandonedFields: [],
-            completionTime: null
-        };
-        
-        // Track form start
-        form.addEventListener('focusin', function(e) {
-            if (!formAnalytics.startTime) {
-                formAnalytics.startTime = Date.now();
-                trackEvent('form_started', { form_type: 'export_inquiry' });
-            }
-        });
-        
-        // Track field interactions
-        formFields.forEach(field => {
-            const fieldName = field.name || field.id;
-            
-            field.addEventListener('focus', function() {
-                if (!formAnalytics.fieldInteractions[fieldName]) {
-                    formAnalytics.fieldInteractions[fieldName] = {
-                        focusTime: Date.now(),
-                        interactions: 0
-                    };
-                }
-                formAnalytics.fieldInteractions[fieldName].interactions++;
-            });
-            
-            field.addEventListener('blur', function() {
-                if (this.value.trim() === '' && formAnalytics.fieldInteractions[fieldName]) {
-                    formAnalytics.abandonedFields.push(fieldName);
-                }
-            });
-        });
-        
-        // Enhanced form submission with validation
-        form.addEventListener('submit', function(e) {
-            e.preventDefault();
-            
-            formAnalytics.completionTime = Date.now() - formAnalytics.startTime;
-            
-            // Validate form data
-            const formData = new FormData(form);
-            const validation = validateFormData(formData);
-            
-            if (!validation.isValid) {
-                showValidationErrors(validation.errors);
-                return;
-            }
-            
-            // Show loading state
-            showFormLoading();
-            
-            // Track successful form submission
-            trackEvent('form_submitted', {
-                completion_time: formAnalytics.completionTime,
-                field_interactions: Object.keys(formAnalytics.fieldInteractions).length,
-                abandoned_fields: formAnalytics.abandonedFields.length
-            });
-            
-            // Submit form data
-            submitFormData(formData)
-                .then(response => {
-                    hideFormLoading();
-                    showSuccessMessage();
-                    form.reset();
-                })
-                .catch(error => {
-                    hideFormLoading();
-                    showErrorMessage(error.message);
-                });
-        });
-    }
-    
-    // Form validation function
-    function validateFormData(formData) {
-        const errors = [];
-        const requiredFields = ['company', 'contact-name', 'email', 'phone', 'country'];
-        
-        requiredFields.forEach(field => {
-            if (!formData.get(field) || formData.get(field).trim() === '') {
-                errors.push(`${field.replace('-', ' ')} is required`);
-            }
-        });
-        
-        // Email validation
-        const email = formData.get('email');
-        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            errors.push('Please enter a valid email address');
-        }
-        
-        // Phone validation
-        const phone = formData.get('phone');
-        if (phone && !/^[\+]?[1-9][\d]{0,15}$/.test(phone.replace(/\s+/g, ''))) {
-            errors.push('Please enter a valid phone number');
-        }
-        
-        return {
-            isValid: errors.length === 0,
-            errors: errors
-        };
-    }
-    
-    // Enhanced analytics tracking
-    function trackEvent(eventName, parameters = {}) {
-        console.log('Analytics Event:', eventName, parameters);
-        
-        // Google Analytics 4 (if available)
-        if (typeof gtag !== 'undefined') {
-            gtag('event', eventName, {
-                event_category: 'engagement',
-                ...parameters
-            });
-        }
-    }
-    
-    // Scroll depth tracking
-    function initScrollTracking() {
-        let maxScroll = 0;
-        const milestones = [25, 50, 75, 100];
-        const tracked = new Set();
-        
-        window.addEventListener('scroll', throttle(() => {
-            const scrollPercent = Math.round(
-                (window.scrollY / (document.documentElement.scrollHeight - window.innerHeight)) * 100
-            );
-            
-            if (scrollPercent > maxScroll) {
-                maxScroll = scrollPercent;
-                
-                milestones.forEach(milestone => {
-                    if (scrollPercent >= milestone && !tracked.has(milestone)) {
-                        tracked.add(milestone);
-                        trackEvent('scroll_depth', { percent: milestone });
-                    }
-                });
-            }
-        }, 250));
-    }
-    
-    // Performance monitoring
-    function initPerformanceMonitoring() {
-        if ('performance' in window) {
-            window.addEventListener('load', () => {
-                setTimeout(() => {
-                    const perfData = performance.getEntriesByType('navigation')[0];
-                    
-                    trackEvent('page_performance', {
-                        load_time: Math.round(perfData.loadEventEnd - perfData.loadEventStart),
-                        dom_ready: Math.round(perfData.domContentLoadedEventEnd - perfData.domContentLoadedEventStart),
-                        total_time: Math.round(perfData.loadEventEnd - perfData.navigationStart)
-                    });
-                }, 0);
-            });
-        }
-    }
-    
-    // Enhanced contact widget tracking
-    function initEnhancedContactTracking() {
-        const widgets = document.querySelectorAll('.contact-widget');
-        
-        widgets.forEach(widget => {
-            widget.addEventListener('click', function(e) {
-                const contactType = this.classList.contains('phone') ? 'phone' :
-                                  this.classList.contains('whatsapp') ? 'whatsapp' : 'email';
-                
-                trackEvent('contact_widget_click', {
-                    contact_method: contactType,
-                    location: 'floating_widget'
-                });
-                
-                // Add visual feedback
-                this.style.transform = 'scale(0.95)';
-                setTimeout(() => {
-                    this.style.transform = '';
-                }, 150);
-            });
-        });
-    }
-    
-    // Utility functions
-    function throttle(func, delay) {
-        let timeoutId;
-        let lastExecTime = 0;
-        return function (...args) {
-            const currentTime = Date.now();
-            
-            if (currentTime - lastExecTime > delay) {
-                func.apply(this, args);
-                lastExecTime = currentTime;
-            } else {
-                clearTimeout(timeoutId);
-                timeoutId = setTimeout(() => {
-                    func.apply(this, args);
-                    lastExecTime = Date.now();
-                }, delay - (currentTime - lastExecTime));
-            }
-        };
-    }
-    
-    function showFormLoading() {
-        const submitBtn = document.querySelector('#export-form button[type="submit"]');
-        if (submitBtn) {
-            submitBtn.disabled = true;
-            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending Inquiry...';
-        }
-    }
-    
-    function hideFormLoading() {
-        const submitBtn = document.querySelector('#export-form button[type="submit"]');
-        if (submitBtn) {
-            submitBtn.disabled = false;
-            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Send Export Inquiry';
-        }
-    }
-    
-    function showSuccessMessage() {
-        showNotification('Export inquiry sent successfully! We will contact you within 24 hours.', 'success');
-    }
-    
-    function showErrorMessage(message) {
-        showNotification(`Error: ${message}. Please try again or contact us directly.`, 'error');
-    }
-    
-    function showValidationErrors(errors) {
-        const errorMessage = 'Please fix the following errors:\n• ' + errors.join('\n• ');
-        showNotification(errorMessage, 'error');
-    }
-    
-    async function submitFormData(formData) {
-        // Convert FormData to object
-        const data = {};
-        for (let [key, value] of formData.entries()) {
-            if (data[key]) {
-                if (Array.isArray(data[key])) {
-                    data[key].push(value);
-                } else {
-                    data[key] = [data[key], value];
-                }
-            } else {
-                data[key] = value;
-            }
-        }
-        
-        // Simulate form submission for demo
-        return new Promise((resolve, reject) => {
-            setTimeout(() => {
-                // In production, this would be a real API call
-                resolve({ success: true });
-            }, 2000);
-        });
-    }
+  /* ---------- Content ---------- */
+  const WHY = [
+    ['100% Natural & Organic', 'No chemicals or pesticides - just pure, sustainably grown spices', 'M5 19c0-8 5-13 14-14-1 9-6 14-14 14z M5 19l7-7'],
+    ['International Export Standards', 'Meeting global food safety and quality certification requirements', 'M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z M9 12l2 2 4-4'],
+    ['Sustainable Farming Practices', 'Environmentally responsible cultivation methods for long-term sustainability', 'M12 21V11 M12 11c0-4 3-7 7-7 0 4-3 7-7 7z M12 14c0-3-2.5-5.5-6-5.5 0 3 2.5 5.5 6 5.5z'],
+    ['Fair Trade & Community Support', 'Empowering local farmers with fair prices and sustainable partnerships', 'M7 11l4-4 3 3 5-5 M3 21h18 M5 21v-6 M10 21v-8 M15 21v-5 M20 21v-9'],
+    ['Consistent Quality Supply', 'Reliable year-round production ensuring stable supply chains', 'M4 12a8 8 0 0114-5.3L20 9 M20 4v5h-5 M20 12a8 8 0 01-14 5.3L4 15 M4 20v-5h5'],
+    ['Direct Farm-to-Market', 'Eliminating middlemen to ensure freshness and competitive pricing', 'M3 7h11v9H3z M14 10h4l3 3v3h-7 M7 19a2 2 0 100-4 2 2 0 000 4z M17 19a2 2 0 100-4 2 2 0 000 4z'],
+    ['Women Farmer Empowerment', 'Supporting and training local women farmers in best agricultural practices', 'M12 12a4 4 0 100-8 4 4 0 000 8z M5 21c0-3.9 3.1-7 7-7s7 3.1 7 7'],
+    ['Traceability & Transparency', 'Complete supply chain visibility from seed to shipment', 'M11 18a7 7 0 100-14 7 7 0 000 14z M21 21l-5-5 M8 11h6 M11 8v6'],
+  ];
+  document.getElementById('whyCards').innerHTML = WHY.map(([t, d, p], i) =>
+    `<article class="card rv" style="--i:${i % 4}"><span class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${p}"/></svg></span><h3>${t}</h3><p>${d}</p></article>`).join('');
 
-    // Interactive Product Showcase
-    function initInteractiveProducts() {
-        // Product Filter Tabs
-        const filterTabs = document.querySelectorAll('.filter-tab');
-        const productCards = document.querySelectorAll('.modern-product-card');
-        
-        filterTabs.forEach(tab => {
-            tab.addEventListener('click', function() {
-                const category = this.dataset.category;
-                
-                // Update active tab
-                filterTabs.forEach(t => t.classList.remove('active'));
-                this.classList.add('active');
-                
-                // Filter products
-                productCards.forEach(card => {
-                    const productCategory = card.dataset.category;
-                    
-                    if (category === 'all' || productCategory === category) {
-                        card.style.display = 'block';
-                        card.style.animation = 'productCardEnter 0.6s ease forwards';
-                    } else {
-                        card.style.display = 'none';
-                    }
-                });
-                
-                // Track filter usage
-                trackEvent('product_filter_used', { category: category });
-            });
-        });
+  const PRODUCTS = [
+    { k: 'turmeric', tag: 'PREMIUM GRADE', name: 'Premium Turmeric', grade: 'Export Grade A+', desc: "High curcumin content turmeric (3-5%) grown in Ghana's rich soils using sustainable farming practices.", feats: ['High Curcumin (3-5%)', 'Vibrant Golden Color', 'Raw & Powder Forms'] },
+    { k: 'ginger', tag: 'FRESH GRADE', name: 'Fresh Ginger', grade: 'Export Grade A', desc: 'Aromatic fresh ginger with high gingerol content, harvested at peak quality for optimal flavor and health benefits.', feats: ['Intense Aroma', 'High Gingerol Content', 'Multiple Forms'] },
+    { k: 'chili', tag: 'PREMIUM HEAT', name: 'Chili Peppers', grade: 'Export Grade A', desc: 'Hand-picked chili peppers sun-dried to perfection, available as whole dried chilies or fine powder.', feats: ['Bold Heat & Flavor', 'Sun-Dried Process', '30K-50K Scoville'] },
+  ];
+  const pgrid = document.getElementById('pgrid');
+  pgrid.innerHTML = PRODUCTS.map((p, i) => `<article class="prod rv" style="--i:${i}" data-k="${p.k}">
+    <div class="ph"><img src="images/${p.k}-product.jpg" alt="${p.name}" loading="lazy" width="1200" height="800"><span class="glare"></span><span class="tag">${p.tag}</span></div>
+    <div class="bd"><h3>${p.name}</h3><span class="grade">${p.grade}</span><p>${p.desc}</p><ul>${p.feats.map((f) => `<li>${f}</li>`).join('')}</ul>
+    <div class="price">Export Price Range: <b>Coming soon...</b><br>(Bulk orders, FOB Ghana)</div>
+    <div class="acts"><a class="btn btn--o" href="#products">Specifications</a><a class="btn btn--g" href="#contact" data-product="${p.k}">Get Quote</a></div></div></article>`).join('');
 
-        // Product Action Buttons
-        const viewDetailsButtons = document.querySelectorAll('.view-details');
-        const viewSpecsButtons = document.querySelectorAll('.view-specs');
-        
-        viewDetailsButtons.forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.stopPropagation();
-                const product = this.dataset.product;
-                showProductDetails(product);
-                trackEvent('product_details_viewed', { product: product });
-            });
-        });
-        
-        viewSpecsButtons.forEach(button => {
-            button.addEventListener('click', function(e) {
-                e.stopPropagation();
-                showProductSpecs();
-                trackEvent('product_specs_viewed');
-            });
-        });
+  /* ---------- Filters ---------- */
+  const fbtns = [...document.querySelectorAll('.filters button')];
+  const pill = document.querySelector('.filters .pill');
+  const placePill = (b) => { pill.style.left = b.offsetLeft + 'px'; pill.style.width = b.offsetWidth + 'px'; };
+  fbtns.forEach((b) => b.addEventListener('click', () => {
+    fbtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    placePill(b);
+    const f = b.dataset.f;
+    pgrid.querySelectorAll('.prod').forEach((c) => {
+      const show = f === 'all' || c.dataset.k === f;
+      c.classList.toggle('hide', !show);
+      if (show) { c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+    });
+  }));
+  const pillInit = () => placePill(fbtns.find((b) => b.getAttribute('aria-pressed') === 'true'));
+  pillInit(); addEventListener('resize', pillInit);
+  document.fonts?.ready.then(pillInit);
 
-        // Interactive Feature Items with Tooltips
-        const featureItems = document.querySelectorAll('.product-features-interactive .feature-item');
-        
-        featureItems.forEach(item => {
-            const tooltip = document.createElement('div');
-            tooltip.className = 'feature-tooltip';
-            tooltip.textContent = item.dataset.info;
-            item.appendChild(tooltip);
-            
-            item.addEventListener('mouseenter', function() {
-                trackEvent('product_feature_hovered', { 
-                    feature: item.querySelector('span').textContent 
-                });
-            });
-        });
+  /* Get Quote preselects the product */
+  pgrid.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-product]'); if (!a) return;
+    const sel = document.getElementById('f-product');
+    sel.value = { turmeric: 'Turmeric', ginger: 'Ginger', chili: 'Chili' }[a.dataset.product];
+  });
 
-        // Product Card Hover Analytics
-        productCards.forEach(card => {
-            card.addEventListener('mouseenter', function() {
-                const product = this.dataset.product;
-                trackEvent('product_card_hovered', { product: product });
-            });
-        });
+  /* ---------- Sending forms ---------- */
+  // Messages go to info@farm2spice.com through FormSubmit (formsubmit.co).
+  // The very first message triggers a one-time "activate" email to that inbox.
+  const FORM_ENDPOINT = 'https://formsubmit.co/ajax/info@farm2spice.com';
+  async function sendForm(form, subject, data) {
+    const btn = form.querySelector('button[type="submit"]');
+    const note = form.querySelector('.sent');
+    const label = btn.innerHTML;
+    btn.disabled = true; btn.textContent = 'Sending...';
+    note.classList.remove('show', 'err');
+    try {
+      const res = await fetch(FORM_ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...data, _subject: subject, _template: 'table', _captcha: 'false' }),
+      });
+      if (!res.ok) throw new Error('send failed');
+      note.textContent = 'Thank you. Your inquiry has been sent. We will reply within 24 hours.';
+      form.reset();
+    } catch (err) {
+      note.textContent = 'Sorry, your message could not be sent. Please email us at info@farm2spice.com or WhatsApp +233 24 882 3237.';
+      note.classList.add('err');
+    }
+    note.classList.add('show');
+    btn.disabled = false; btn.innerHTML = label;
+  }
 
-        // View Our Products Button Functionality
-        const viewProductsBtn = document.querySelector('.btn-secondary');
-        if (viewProductsBtn) {
-            viewProductsBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                
-                // Smooth scroll to products section
-                const productsSection = document.getElementById('products');
-                if (productsSection) {
-                    productsSection.scrollIntoView({ 
-                        behavior: 'smooth',
-                        block: 'start'
-                    });
-                    
-                    // Add a highlight animation to the products section
-                    productsSection.classList.add('highlight-section');
-                    setTimeout(() => {
-                        productsSection.classList.remove('highlight-section');
-                    }, 2000);
-                }
-                
-                trackEvent('view_products_clicked', { source: 'hero_button' });
-            });
+  /* ---------- Form ---------- */
+  document.getElementById('quote').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const f = e.target;
+    if (!f.name.value.trim() || !f.email.value.includes('@')) { (f.name.value.trim() ? f.email : f.name).focus(); return; }
+    if (f._honey && f._honey.value) return;
+    sendForm(f, 'New export inquiry - farm2spice.com', {
+      name: f.name.value.trim(), company: f.company.value.trim(), email: f.email.value.trim(), country: f.country.value.trim(),
+      product: f.product.value, quantity_kg: f.qty.value, message: f.msg.value.trim(),
+    });
+  });
+
+  /* ---------- Journey ---------- */
+  const STEPS = [
+    ['Grow', 'Grown on our farm and by partner farmers', 'Own-farm production on our 100-acre farm, plus 200+ partner farmers in the Ashanti Region.'],
+    ['Harvest', 'Harvested at peak quality', 'Turmeric, ginger and chili are harvested by hand when they are ready.'],
+    ['Clean & dry', 'Cleaned, sorted and dried', 'Every batch is washed, sorted and dried before processing.'],
+    ['Mill & test', 'Milled and quality-checked', 'Processed into whole, sliced or powder forms and checked against our export specifications.'],
+    ['Pack & ship', 'Packed for export', 'Packed for bulk orders and shipped FOB Ghana to buyers worldwide.'],
+  ];
+  const ICONS = [
+    'M-18 16 H18 M-10 16 V-2 M-10 4 C-18 2 -20 -6 -18 -10 C-12 -8 -10 -2 -10 4 M2 16 V-12 M2 -4 C10 -6 14 -14 12 -18 C6 -16 2 -10 2 -4 M12 16 V2',
+    'M-16 -2 H16 L12 16 H-12 Z M-10 -2 C-10 -14 10 -14 10 -2 M-6 6 H6',
+    'M0 -7 A7 7 0 1 1 -0.1 -7 M0 -18 V-13 M0 13 V18 M-18 0 H-13 M13 0 H18 M-12.7 -12.7 L-9.2 -9.2 M9.2 9.2 L12.7 12.7 M-12.7 12.7 L-9.2 9.2 M9.2 -9.2 L12.7 -12.7',
+    'M0 -16 A16 16 0 1 1 -0.1 -16 M0 -6 A6 6 0 1 1 -0.1 -6 M0 -16 V-6 M0 6 V16 M-16 0 H-6 M6 0 H16',
+    'M-13 -8 L-9 -16 H9 L13 -8 V16 H-13 Z M-13 -8 H13 M-5 3 H5',
+  ];
+  const STAGE_IMG = ['farm-left.jpg', 'ginger-product.jpg', 'chili-product.jpg', 'turmeric-product.jpg', 'hero-spices.jpg'];
+  const jbgImgs = [...document.querySelectorAll('.jbg img')];
+  const jnum = document.getElementById('jnum');
+  const curve = ([x0, y0], [x1, y1], v) => v
+    ? `M${x0} ${y0} C${x0} ${y0 + 140} ${x1} ${y1 - 140} ${x1} ${y1}`
+    : `M${x0} ${y0} C${x0 + 140} ${y0} ${x1 - 140} ${y1} ${x1} ${y1}`;
+  function build(svg, nodes, v) {
+    const legs = [];
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const d = curve(nodes[i], nodes[i + 1], v);
+      const g = document.createElementNS(NS, 'path'); g.setAttribute('d', d); svg.querySelector('.ghost').appendChild(g);
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d); p.setAttribute('pathLength', '1'); p.setAttribute('stroke-dasharray', '1 1'); p.setAttribute('stroke-dashoffset', '1');
+      svg.querySelector('.legs').appendChild(p); legs.push(p);
+    }
+    const nodeEls = nodes.map(([x, y], i) => {
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('class', 'node'); g.setAttribute('transform', `translate(${x} ${y})${v ? ' scale(1.15)' : ''}`);
+      const ly = v ? 5 : (i % 2 ? -70 : 82), lx = v ? (x < 300 ? 70 : -70) : 0, an = v ? (x < 300 ? 'start' : 'end') : 'middle';
+      const cid = `nclip-${v ? 'p' : 'l'}-${i}`;
+      g.innerHTML = `<circle class="pulse" r="48"/><circle class="disc" r="46"/><clipPath id="${cid}"><circle r="44"/></clipPath><image class="thumb" href="images/${STAGE_IMG[i]}" x="-44" y="-44" width="88" height="88" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/><circle class="rim" r="45"/><path class="ico" pathLength="1" d="${ICONS[i]}" transform="scale(1.35)"/><text x="${lx}" y="${ly}" text-anchor="${an}">${STEPS[i][0]}</text>`;
+      svg.querySelector('.nodes').appendChild(g); return g;
+    });
+    return { legs, nodeEls, rider: svg.querySelector('.rider') };
+  }
+  const routes = [
+    build(document.querySelector('.journey svg.landscape'), [[90, 330], [360, 150], [620, 360], [880, 150], [1110, 320]], false),
+    build(document.querySelector('.journey svg.portrait'), [[170, 90], [430, 330], [170, 570], [430, 810], [300, 1040]], true),
+  ];
+  const journey = document.getElementById('journey');
+  const bars = [...journey.querySelectorAll('.bars span')];
+  const stepEl = journey.querySelector('.step');
+  let cur = -1, lastP = -1;
+  function setStep(i) {
+    if (i === cur) return; cur = i;
+    document.getElementById('stepNum').textContent = String(i + 1).padStart(2, '0');
+    jbgImgs.forEach((im, k) => im.classList.toggle('on', k === i));
+    jnum.textContent = String(i + 1).padStart(2, '0'); jnum.classList.remove('swap'); void jnum.offsetWidth; jnum.classList.add('swap');
+    document.getElementById('stepTitle').textContent = STEPS[i][1];
+    document.getElementById('stepBody').textContent = STEPS[i][2];
+    stepEl.classList.remove('swap'); void stepEl.offsetWidth; stepEl.classList.add('swap');
+    bars.forEach((b, j) => b.classList.toggle('on', j <= i));
+    routes.forEach((r) => r.nodeEls.forEach((g, j) => g.classList.toggle('current', j === i)));
+  }
+  function drawJourney(vh) {
+    const rect = journey.getBoundingClientRect();
+    if (rect.bottom < 0 || rect.top > vh) return;
+    const p = clamp(-rect.top / Math.max(1, rect.height - vh));
+    if (Math.abs(p - lastP) < 0.00005) return; lastP = p;
+    const u = range(p, 0.08, 0.88) * 4;
+    routes.forEach((r) => {
+      const act = clamp(Math.floor(u), 0, 3);
+      r.legs.forEach((path, i) => {
+        const k = easeOutCubic(clamp(u - i));
+        path.style.strokeDashoffset = String(1 - k);
+        if (i === act) { const pt = path.getPointAtLength(path.getTotalLength() * k); r.rider.setAttribute('transform', `translate(${pt.x} ${pt.y})`); }
+      });
+      r.nodeEls.forEach((g, i) => g.classList.toggle('on', u >= i - 0.5));
+    });
+    setStep(clamp(Math.floor(u + 0.5), 0, 4));
+  }
+
+  /* ---------- Parallax ---------- */
+  const pars = [...document.querySelectorAll('.par')].map((el) => ({ el, s: parseFloat(el.dataset.speed), host: el.closest('.art, .land') }));
+  function drawPar(vh) {
+    if (reduced) return;
+    pars.forEach(({ el, s, host }) => {
+      const r = host.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > vh) return;
+      const off = (r.top + r.height / 2 - vh / 2) / vh; // -1..1 around centre
+      const y = (off * s * 60).toFixed(2); if (el instanceof SVGElement) el.setAttribute('transform', `translate(0 ${y})`); else el.style.transform = `translate3d(0, ${y}px, 0)`;
+    });
+  }
+
+  /* ---------- Header, to-top ---------- */
+  const nav = document.getElementById('nav');
+  const totop = document.getElementById('totop');
+  const ring = totop.querySelector('circle');
+  const links = [...document.querySelectorAll('.menu a')];
+  const secs = links.map((a) => document.querySelector(a.getAttribute('href')));
+  let lastY = -1;
+  function drawChrome() {
+    const y = scrollY; if (y === lastY) return; lastY = y;
+    nav.classList.toggle('scrolled', y > 40);
+    const max = document.documentElement.scrollHeight - innerHeight;
+    totop.classList.toggle('show', y > innerHeight * 0.8);
+    ring.style.strokeDashoffset = String(1 - clamp(y / max));
+    let idx = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < 140) idx = i; });
+    links.forEach((a, i) => a.classList.toggle('active', i === idx));
+  }
+
+  /* ---------- One loop ---------- */
+  function loop() { const vh = innerHeight; drawJourney(vh); drawPar(vh); drawChrome(); requestAnimationFrame(loop); }
+  jbgImgs.forEach((im) => { im.loading = 'eager'; });
+  setStep(0); requestAnimationFrame(loop);
+
+  /* ---------- Smooth anchor scrolling ---------- */
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a[href^="#"]'); if (!a) return;
+    const id = a.getAttribute('href'); if (id === '#') { e.preventDefault(); return; }
+    const t = document.querySelector(id); if (!t) return;
+    e.preventDefault(); nav.classList.remove('open');
+    t.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+  });
+  totop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }));
+  const burger = document.querySelector('.burger');
+  burger.addEventListener('click', () => { const o = nav.classList.toggle('open'); burger.setAttribute('aria-expanded', String(o)); });
+
+  /* ---------- Reveals + counters ---------- */
+  function count(el) {
+    const to = +el.dataset.count, from = +(el.dataset.from || 0), suf = el.dataset.suffix || '';
+    if (reduced) { el.textContent = to + suf; return; }
+    const t0 = performance.now(), dur = 1600;
+    const step = (t) => { const k = easeOutCubic(clamp((t - t0) / dur)); el.textContent = Math.round(from + (to - from) * k) + suf; if (k < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.add('in');
+    e.target.querySelectorAll('[data-count]').forEach(count);
+    io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.rv .ic svg').forEach((svg) => svg.querySelectorAll('path, circle, rect').forEach((el) => el.setAttribute('pathLength', '1')));
+  document.querySelectorAll('.rv').forEach((el) => io.observe(el));
+
+  /* ---------- Get in Touch button + quick quote ---------- */
+  const fab = document.getElementById('fab'), fabBtn = document.getElementById('fabBtn');
+  const setFab = (o) => { fab.classList.toggle('open', o); fabBtn.setAttribute('aria-expanded', String(o)); };
+  fabBtn.addEventListener('click', () => setFab(!fab.classList.contains('open')));
+  document.addEventListener('click', (e) => { if (!fab.contains(e.target)) setFab(false); });
+  const qq = document.getElementById('qq');
+  const openQQ = () => { setFab(false); qq.classList.add('open'); setTimeout(() => document.getElementById('qq-name').focus(), 50); };
+  const closeQQ = () => { qq.classList.remove('open'); fabBtn.focus(); };
+  document.getElementById('qqOpen').addEventListener('click', openQQ);
+  document.getElementById('qqClose').addEventListener('click', closeQQ);
+  qq.addEventListener('click', (e) => { if (e.target === qq) closeQQ(); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (qq.classList.contains('open')) closeQQ(); else setFab(false); } });
+  document.getElementById('qqForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const n = document.getElementById('qq-name'), m = document.getElementById('qq-email');
+    if (!n.value.trim()) { n.focus(); return; } if (!m.value.includes('@')) { m.focus(); return; }
+    sendForm(e.target, 'Quick quote request - farm2spice.com', {
+      name: n.value.trim(), email: m.value.trim(), product: document.getElementById('qq-product').value,
+      quantity: document.getElementById('qq-qty').value, message: document.getElementById('qq-msg').value.trim(),
+    });
+  });
+
+  /* ---------- Spice dust ---------- */
+  const dust = document.getElementById('dust');
+  if (dust && !reduced) {
+    const ctx = dust.getContext('2d');
+    const COLORS = ['255,193,7', '230,145,20', '198,40,40', '226,200,150', '255,215,0'];
+    let W = 0, H = 0, parts = [], visible = true;
+    const size = () => { const r = dust.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height; dust.width = W * d; dust.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+    const spawn = (y) => ({ x: Math.random() * W, y: y ?? H + 10, r: 0.8 + Math.random() * 2.6, vy: 0.15 + Math.random() * 0.45, vx: -0.15 + Math.random() * 0.3, w: Math.random() * 6.28, c: COLORS[(Math.random() * COLORS.length) | 0], a: 0.35 + Math.random() * 0.5 });
+    size(); parts = Array.from({ length: 70 }, () => spawn(Math.random() * H));
+    new ResizeObserver(size).observe(dust);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; }).observe(dust);
+    const tickDust = () => {
+      if (visible && W) {
+        ctx.clearRect(0, 0, W, H);
+        for (const q of parts) {
+          q.y -= q.vy; q.w += 0.02; q.x += q.vx + Math.sin(q.w) * 0.25;
+          if (q.y < -10) Object.assign(q, spawn());
+          const fade = Math.min(1, q.y / (H * 0.25), (H - q.y) / (H * 0.15) + 0.2);
+          ctx.beginPath(); ctx.arc(q.x, q.y, q.r, 0, 6.283);
+          ctx.fillStyle = `rgba(${q.c},${(q.a * Math.max(0, fade)).toFixed(3)})`; ctx.fill();
         }
-    }
+      }
+      requestAnimationFrame(tickDust);
+    };
+    requestAnimationFrame(tickDust);
+  }
 
-    // Show Product Details Modal/Popup
-    function showProductDetails(product) {
-        const productData = {
-            turmeric: {
-                name: 'Premium Turmeric',
-                details: 'Our turmeric is grown using traditional organic methods in Ghana\'s rich soils. High curcumin content (3-5%) ensures maximum health benefits and vibrant color for your products.',
-                specifications: [
-                    'Curcumin Content: 3-5%',
-                    'Moisture: ≤ 10%',
-                    'Ash Content: ≤ 9%',
-                    'Lead: ≤ 10 ppm',
-                    'Packaging: 25kg PP bags'
-                ]
-            },
-            ginger: {
-                name: 'Fresh Ginger',
-                details: 'Hand-selected fresh ginger with intense aromatic profile. High gingerol content provides the perfect balance of flavor and health benefits.',
-                specifications: [
-                    'Gingerol Content: 1.5-3%',
-                    'Moisture: ≤ 12%',
-                    'Fiber: 3-5%',
-                    'Oil Content: 1.5-2.5%',
-                    'Packaging: 25kg jute bags'
-                ]
-            },
-            chili: {
-                name: 'Chili Peppers',
-                details: 'Sun-dried chili peppers with consistent heat levels. Perfect for both culinary and commercial food processing applications.',
-                specifications: [
-                    'Scoville Rating: 30,000-50,000 SHU',
-                    'Moisture: ≤ 8%',
-                    'Capsaicin: 0.8-1.2%',
-                    'Color Value: 2500+ ASTA',
-                    'Packaging: 20kg cartons'
-                ]
-            }
-        };
+  /* ---------- 3D tilt on product cards ---------- */
+  if (!reduced && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    pgrid.querySelectorAll('.prod').forEach((card) => {
+      const img = card.querySelector('.ph img');
+      card.addEventListener('pointermove', (e) => {
+        const r = card.getBoundingClientRect();
+        const x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+        card.classList.add('tilting');
+        card.style.transform = `perspective(900px) rotateX(${(-y * 9).toFixed(2)}deg) rotateY(${(x * 11).toFixed(2)}deg) translateY(-8px)`;
+        card.style.setProperty('--gx', `${(x + 0.5) * 100}%`); card.style.setProperty('--gy', `${(y + 0.5) * 100}%`);
+        img.style.translate = `${(-x * 14).toFixed(1)}px ${(-y * 10).toFixed(1)}px`;
+      });
+      card.addEventListener('pointerleave', () => { card.classList.remove('tilting'); card.style.transform = ''; img.style.translate = ''; });
+    });
+  }
 
-        const data = productData[product];
-        if (data) {
-            showNotification(`${data.name} Details:\n\n${data.details}\n\nKey Specifications:\n• ${data.specifications.join('\n• ')}`, 'info');
-        }
-    }
-
-    // Show Product Specifications
-    function showProductSpecs() {
-        const specsTable = document.querySelector('.product-comparison-chart');
-        if (specsTable) {
-            specsTable.scrollIntoView({ 
-                behavior: 'smooth',
-                block: 'center'
-            });
-            
-            // Highlight the comparison table
-            specsTable.classList.add('highlight-section');
-            setTimeout(() => {
-                specsTable.classList.remove('highlight-section');
-            }, 2000);
-        }
-    }
-
-    // Modern Animations for Features
-    function initModernAnimations() {
-        // Intersection Observer for scroll animations
-        const observerOptions = {
-            threshold: 0.1,
-            rootMargin: '0px 0px -50px 0px'
-        };
-
-        const observer = new IntersectionObserver((entries) => {
-            entries.forEach(entry => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('animate-in');
-                }
-            });
-        }, observerOptions);
-
-        // Observe feature items
-        const featureItems = document.querySelectorAll('.feature-item, .modern-product-card, .trust-item');
-        featureItems.forEach(item => {
-            observer.observe(item);
-        });
-
-        // Parallax effect for hero background
-        window.addEventListener('scroll', throttle(() => {
-            const scrolled = window.pageYOffset;
-            const heroBackground = document.querySelector('.hero-background');
-            
-            if (heroBackground && scrolled < window.innerHeight) {
-                const speed = scrolled * 0.5;
-                heroBackground.style.transform = `translateY(${speed}px)`;
-            }
-        }, 16));
-    }
-
-    // Modern Floating Action Menu
-    function initFloatingActionMenu() {
-        const floatingMenuToggle = document.getElementById('floatingMenuToggle');
-        const floatingActions = document.querySelector('.floating-actions');
-        const quickQuoteBtn = document.getElementById('quickQuoteBtn');
-        const quickQuotePopup = document.getElementById('quickQuotePopup');
-        const closeQuotePopup = document.getElementById('closeQuotePopup');
-        const quickQuoteForm = document.getElementById('quickQuoteForm');
-        
-        if (!floatingMenuToggle) return;
-        
-        let menuOpen = false;
-        
-        // Toggle floating menu
-        floatingMenuToggle.addEventListener('click', function() {
-            menuOpen = !menuOpen;
-            this.classList.toggle('active', menuOpen);
-            floatingActions.classList.toggle('active', menuOpen);
-            
-            trackEvent('floating_menu_toggled', { opened: menuOpen });
-        });
-        
-        // Close menu when clicking outside
-        document.addEventListener('click', function(e) {
-            if (menuOpen && !e.target.closest('.modern-floating-menu')) {
-                menuOpen = false;
-                floatingMenuToggle.classList.remove('active');
-                floatingActions.classList.remove('active');
-            }
-        });
-        
-        // Quick quote popup
-        if (quickQuoteBtn) {
-            quickQuoteBtn.addEventListener('click', function(e) {
-                e.preventDefault();
-                quickQuotePopup.classList.add('active');
-                document.body.style.overflow = 'hidden';
-                trackEvent('quick_quote_opened');
-            });
-        }
-        
-        // Close quote popup
-        if (closeQuotePopup) {
-            closeQuotePopup.addEventListener('click', function() {
-                quickQuotePopup.classList.remove('active');
-                document.body.style.overflow = '';
-            });
-        }
-        
-        // Close popup when clicking overlay
-        if (quickQuotePopup) {
-            quickQuotePopup.addEventListener('click', function(e) {
-                if (e.target === this) {
-                    this.classList.remove('active');
-                    document.body.style.overflow = '';
-                }
-            });
-        }
-        
-        // Quick quote form submission
-        if (quickQuoteForm) {
-            quickQuoteForm.addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const formData = new FormData(this);
-                const data = Object.fromEntries(formData.entries());
-                
-                // Show loading state
-                const submitBtn = this.querySelector('button[type="submit"]');
-                const originalContent = submitBtn.innerHTML;
-                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-                submitBtn.disabled = true;
-                
-                // Simulate submission
-                setTimeout(() => {
-                    quickQuotePopup.classList.remove('active');
-                    document.body.style.overflow = '';
-                    showNotification('Quick quote request sent successfully! We will respond within 2 hours.', 'success');
-                    
-                    // Reset form
-                    this.reset();
-                    submitBtn.innerHTML = originalContent;
-                    submitBtn.disabled = false;
-                    
-                    trackEvent('quick_quote_submitted', data);
-                }, 2000);
-            });
-        }
-        
-        // Floating action buttons
-        const floatingActionBtns = document.querySelectorAll('.floating-action-btn:not(.quote)');
-        floatingActionBtns.forEach(btn => {
-            btn.addEventListener('click', function() {
-                const action = this.classList.contains('phone') ? 'phone' :
-                              this.classList.contains('whatsapp') ? 'whatsapp' : 'email';
-                
-                trackEvent('floating_action_clicked', { action: action });
-                
-                // Visual feedback
-                this.style.transform = 'scale(0.9)';
-                setTimeout(() => {
-                    this.style.transform = '';
-                }, 150);
-            });
-        });
-        
-        // Auto-pulse menu button occasionally
-        setInterval(() => {
-            if (!menuOpen && floatingMenuToggle) {
-                floatingMenuToggle.classList.add('pulse-once');
-                setTimeout(() => {
-                    floatingMenuToggle.classList.remove('pulse-once');
-                }, 1000);
-            }
-        }, 30000); // Every 30 seconds
-    }
-
-    // Interactive Contact Widgets Enhancement (Legacy support)
-    function initEnhancedContactWidgets() {
-        const widgets = document.querySelectorAll('.contact-widget');
-        
-        widgets.forEach(widget => {
-            widget.addEventListener('click', function(e) {
-                const contactType = this.classList.contains('phone') ? 'phone' :
-                                  this.classList.contains('whatsapp') ? 'whatsapp' : 'email';
-                
-                trackEvent('legacy_contact_widget_click', {
-                    contact_method: contactType
-                });
-            });
-        });
-    }
-
-    // Initialize all functionality
-    function init() {
-        initSmoothScrolling();
-        initActiveNavigation();
-        initMobileMenu();
-        initHeaderScrollEffect();
-        initAnimatedCounters();
-        initAdvancedFormTracking(); // Updated to use enhanced form tracking
-        initScrollToTop();
-        initScrollAnimations();
-        initEnhancedContactTracking(); // Updated to use enhanced contact tracking
-        initProductQuotes();
-        initScrollTracking(); // New scroll tracking
-        initPerformanceMonitoring(); // New performance monitoring
-        initInteractiveProducts(); // New interactive product showcase
-        initModernAnimations(); // New modern animations
-        initFloatingActionMenu(); // Modern floating action menu
-        initEnhancedContactWidgets(); // Enhanced contact widgets (legacy support)
-        
-        // Track page view
-        trackEvent('page_view', {
-            page_title: document.title,
-            page_location: window.location.href
-        });
-        
-        // Add loaded class to body for CSS animations
-        document.body.classList.add('loaded');
-        
-        console.log('🚀 Ultra-Modern Interactive Farm2Spice website initialized successfully! 🌶️');
-    }
-    
-    // Initialize everything
-    init();
-});
-
-// Additional CSS for JavaScript functionality
-const additionalCSS = `
-/* Mobile Navigation Styles */
-@media (max-width: 768px) {
-    .navigation {
-        display: none;
-        position: absolute;
-        top: 100%;
-        left: 0;
-        width: 100%;
-        background: white;
-        box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        z-index: 999;
-    }
-    
-    .navigation.mobile-active {
-        display: block;
-    }
-    
-    .navigation .nav-menu {
-        flex-direction: column;
-        padding: 20px;
-        gap: 0;
-    }
-    
-    .navigation .nav-menu li {
-        border-bottom: 1px solid #eee;
-    }
-    
-    .navigation .nav-menu li:last-child {
-        border-bottom: none;
-    }
-    
-    .nav-link {
-        display: block;
-        padding: 15px 0;
-        font-size: 16px;
-    }
+  /* ---------- Entrance ---------- */
+  requestAnimationFrame(() => setTimeout(() => document.body.classList.add('loaded'), 60));
 }
-
-/* Header Scroll Effect */
-.header.scrolled {
-    background-color: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(10px);
-}
-
-/* Notification Styles */
-.notification {
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    max-width: 400px;
-    padding: 20px;
-    border-radius: 8px;
-    color: white;
-    font-weight: 500;
-    z-index: 10000;
-    transform: translateX(400px);
-    transition: transform 0.3s ease;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-}
-
-.notification.show {
-    transform: translateX(0);
-}
-
-.notification-success {
-    background: linear-gradient(135deg, #4CAF50, #45a049);
-}
-
-.notification-info {
-    background: linear-gradient(135deg, #2196F3, #1976D2);
-}
-
-.notification-error {
-    background: linear-gradient(135deg, #f44336, #d32f2f);
-}
-
-.notification-content {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 15px;
-}
-
-.notification-close {
-    background: none;
-    border: none;
-    color: white;
-    font-size: 20px;
-    cursor: pointer;
-    padding: 0;
-    width: 24px;
-    height: 24px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Scroll to Top Button */
-.scroll-to-top {
-    position: fixed;
-    bottom: 100px;
-    right: 30px;
-    width: 50px;
-    height: 50px;
-    background: linear-gradient(135deg, #2E7D32, #4CAF50);
-    color: white;
-    border: none;
-    border-radius: 50%;
-    font-size: 18px;
-    cursor: pointer;
-    opacity: 0;
-    visibility: hidden;
-    transition: all 0.3s ease;
-    z-index: 999;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-}
-
-.scroll-to-top.show {
-    opacity: 1;
-    visibility: visible;
-}
-
-.scroll-to-top:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.3);
-}
-
-/* Animation Classes */
-.animate-in {
-    animation: slideInUp 0.6s ease forwards;
-}
-
-@keyframes slideInUp {
-    from {
-        opacity: 0;
-        transform: translateY(30px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* Loading Animation */
-body:not(.loaded) * {
-    animation-play-state: paused !important;
-}
-
-/* Form Loading State */
-.btn:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-}
-
-@media (max-width: 768px) {
-    .notification {
-        right: 15px;
-        left: 15px;
-        max-width: none;
-        transform: translateY(-100px);
-    }
-    
-    .notification.show {
-        transform: translateY(0);
-    }
-    
-    .scroll-to-top {
-        bottom: 80px;
-        right: 20px;
-        width: 45px;
-        height: 45px;
-        font-size: 16px;
-    }
-}
-`;
-
-// Inject additional CSS
-const styleElement = document.createElement('style');
-styleElement.textContent = additionalCSS;
-document.head.appendChild(styleElement);
