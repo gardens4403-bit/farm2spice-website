@@ -128,7 +128,7 @@
     }
     const nodeEls = nodes.map(([x, y], i) => {
       const g = document.createElementNS(NS, 'g');
-      g.setAttribute('class', 'node'); g.setAttribute('transform', `translate(${x} ${y})${v ? ' scale(1.15)' : ''}`);
+      g.setAttribute('class', 'node'); g.setAttribute('transform', `translate(${x} ${y}) scale(${v ? 1.6 : 1.3})`);
       const ly = v ? 5 : (i % 2 ? -70 : 82), lx = v ? (x < 300 ? 70 : -70) : 0, an = v ? (x < 300 ? 'start' : 'end') : 'middle';
       const cid = `nclip-${v ? 'p' : 'l'}-${i}`;
       g.innerHTML = `<circle class="pulse" r="48"/><circle class="disc" r="46"/><clipPath id="${cid}"><circle r="44"/></clipPath><image class="thumb" href="images/${STAGE_IMG[i]}" x="-44" y="-44" width="88" height="88" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/><circle class="rim" r="45"/><path class="ico" pathLength="1" d="${ICONS[i]}" transform="scale(1.35)"/><text x="${lx}" y="${ly}" text-anchor="${an}">${STEPS[i][0]}</text>`;
@@ -148,6 +148,9 @@
     if (i === cur) return; cur = i;
     document.getElementById('stepNum').textContent = String(i + 1).padStart(2, '0');
     jbgImgs.forEach((im, k) => im.classList.toggle('on', k === i));
+    document.querySelectorAll('.mframe img').forEach((im, k) => im.classList.toggle('on', k === i));
+    document.querySelectorAll('.mthumbs img').forEach((im, k) => { im.classList.toggle('on', k === i); im.classList.toggle('done', k < i); });
+    document.getElementById('mlabel').textContent = STEPS[i][0];
     jnum.textContent = String(i + 1).padStart(2, '0'); jnum.classList.remove('swap'); void jnum.offsetWidth; jnum.classList.add('swap');
     document.getElementById('stepTitle').textContent = STEPS[i][1];
     document.getElementById('stepBody').textContent = STEPS[i][2];

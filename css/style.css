@@ -156,12 +156,12 @@
   .journey .head { display: flex; justify-content: space-between; align-items: end; gap: 20px; }
   .journey .eyebrow { color: var(--gold); }
   .journey h2 { color: #fff; font-size: clamp(30px, 4vw, 50px); font-weight: 800; margin-top: 10px; }
-  .journey .count { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; font-variant-numeric: tabular-nums; }
+  .journey .count { font-size: 15px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; font-variant-numeric: tabular-nums; }
   .journey .count b { color: var(--gold); font-size: 28px; letter-spacing: 0; opacity: 1; }
   .journey .art { display: flex; align-items: center; justify-content: center; min-height: 0; }
-  .journey svg { width: 100%; height: 100%; max-height: 60svh; overflow: visible; }
+  .journey svg { width: 100%; height: 100%; max-height: 66svh; overflow: visible; }
   .journey svg.portrait { display: none; }
-  @media (max-aspect-ratio: 4/5) { .journey svg.landscape { display: none; } .journey svg.portrait { display: block; max-height: 54svh; } }
+  @media (max-aspect-ratio: 4/5) { .journey svg.landscape { display: none; } .journey svg.portrait { display: block; max-height: 60svh; } }
   .ghost { fill: none; stroke: #fff; stroke-opacity: .18; stroke-width: 2; stroke-dasharray: 4 8; }
   .legs path { fill: none; stroke: var(--gold); stroke-width: 4; stroke-linecap: round; }
   .node .disc { fill: var(--g900); stroke: rgba(255,255,255,.3); stroke-width: 2; transition: fill 400ms var(--ease), stroke 400ms; }
@@ -175,13 +175,13 @@
   .node .pulse { fill: none; stroke: var(--gold); stroke-width: 2; opacity: 0; transform-box: fill-box; transform-origin: center; }
   .node.current .pulse { animation: pulse 1.8s var(--ease) infinite; }
   @keyframes pulse { 0% { opacity: .9; transform: scale(.9); } 100% { opacity: 0; transform: scale(1.5); } }
-  svg.portrait .node text { font-size: 22px; }
+  svg.portrait .node text { font-size: 24px; }
   .journey .foot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 18px 40px; align-items: center; }
   .bars { display: flex; gap: 6px; }
   .bars span { width: 34px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); transition: background 300ms; }
   .bars span.on { background: var(--gold); }
-  .step h3 { color: #fff; font-size: clamp(20px, 2.2vw, 28px); font-weight: 700; }
-  .step p { opacity: .8; margin-top: 6px; max-width: 60ch; }
+  .step h3 { color: #fff; font-size: clamp(24px, 2.6vw, 34px); font-weight: 700; }
+  .step p { opacity: .9; margin-top: 8px; max-width: 60ch; font-size: clamp(16px, 1.35vw, 19px); }
   .step.swap { animation: swap 600ms var(--ease); }
   @keyframes swap { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
   @media (max-width: 760px) { .journey .head { flex-direction: column; align-items: start; } .journey .foot { grid-template-columns: 1fr; } }
@@ -375,3 +375,31 @@
 .journey .foot .step { background: rgba(255,255,255,.09); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,.16); border-radius: 18px; padding: 18px 24px; box-shadow: 0 20px 40px rgba(0,0,0,.2); }
 @media (max-width: 760px) { .jnum { font-size: 34vw; right: 2vw; top: 96px; bottom: auto; -webkit-text-stroke-color: rgba(255,215,0,.18); } .journey .foot .step { padding: 14px 18px; } .journey .pin { padding-bottom: 100px; } }
 @media (prefers-reduced-motion: reduce) { .jbg img { scale: 1; } }
+
+/* Phone: one large photo for the current stage */
+.mstage { display: none; }
+@media (max-aspect-ratio: 4/5) {
+  .journey svg.portrait { display: none !important; }
+  .journey .bars, .journey .count { display: none; }
+  .mstage { display: grid; justify-items: center; gap: 14px; width: 100%; }
+  .mframe { position: relative; width: min(76vw, 31svh); aspect-ratio: 1; border-radius: 24px; overflow: hidden; border: 3px solid var(--gold); box-shadow: 0 20px 44px rgba(0,0,0,.4); }
+  .mframe img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.12; transition: opacity 700ms var(--ease), scale 2.4s var(--ease); }
+  .mframe img.on { opacity: 1; scale: 1; }
+  .mlabel { position: absolute; left: 12px; bottom: 12px; background: rgba(10,38,12,.82); color: #fff; padding: 9px 16px; border-radius: 999px; font-weight: 700; font-size: 16px; letter-spacing: .06em; text-transform: uppercase; }
+  .mthumbs { display: flex; gap: 10px; }
+  .mthumbs img { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,255,255,.35); opacity: .4; transition: opacity 400ms var(--ease), transform 400ms var(--spring), border-color 400ms; }
+  .mthumbs img.done { opacity: .85; }
+  .mthumbs img.on { opacity: 1; border-color: var(--gold); transform: scale(1.15); }
+  .journey .pin { padding-bottom: 92px; }
+}
+@media (max-aspect-ratio: 4/5) and (max-height: 760px) {
+  .journey .pin { padding-top: 80px; padding-bottom: 84px; }
+  .journey h2 { font-size: 24px; margin-top: 6px; }
+  .mframe { width: min(70vw, 25svh); border-radius: 18px; }
+  .mlabel { font-size: 13px; padding: 6px 12px; left: 8px; bottom: 8px; }
+  .mstage { gap: 10px; }
+  .mthumbs img { width: 36px; height: 36px; }
+  .journey .foot .step { padding: 12px 16px; }
+  .step h3 { font-size: 19px; }
+  .step p { font-size: 14px; margin-top: 4px; }
+}
