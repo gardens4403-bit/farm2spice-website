@@ -111,6 +111,9 @@
     'M0 -16 A16 16 0 1 1 -0.1 -16 M0 -6 A6 6 0 1 1 -0.1 -6 M0 -16 V-6 M0 6 V16 M-16 0 H-6 M6 0 H16',
     'M-13 -8 L-9 -16 H9 L13 -8 V16 H-13 Z M-13 -8 H13 M-5 3 H5',
   ];
+  const STAGE_IMG = ['farm-left.jpg', 'ginger-product.jpg', 'chili-product.jpg', 'turmeric-product.jpg', 'hero-spices.jpg'];
+  const jbgImgs = [...document.querySelectorAll('.jbg img')];
+  const jnum = document.getElementById('jnum');
   const curve = ([x0, y0], [x1, y1], v) => v
     ? `M${x0} ${y0} C${x0} ${y0 + 140} ${x1} ${y1 - 140} ${x1} ${y1}`
     : `M${x0} ${y0} C${x0 + 140} ${y0} ${x1 - 140} ${y1} ${x1} ${y1}`;
@@ -127,7 +130,8 @@
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('class', 'node'); g.setAttribute('transform', `translate(${x} ${y})${v ? ' scale(1.15)' : ''}`);
       const ly = v ? 5 : (i % 2 ? -70 : 82), lx = v ? (x < 300 ? 70 : -70) : 0, an = v ? (x < 300 ? 'start' : 'end') : 'middle';
-      g.innerHTML = `<circle class="pulse" r="48"/><circle class="disc" r="46"/><path class="ico" pathLength="1" d="${ICONS[i]}" transform="scale(1.35)"/><text x="${lx}" y="${ly}" text-anchor="${an}">${STEPS[i][0]}</text>`;
+      const cid = `nclip-${v ? 'p' : 'l'}-${i}`;
+      g.innerHTML = `<circle class="pulse" r="48"/><circle class="disc" r="46"/><clipPath id="${cid}"><circle r="44"/></clipPath><image class="thumb" href="images/${STAGE_IMG[i]}" x="-44" y="-44" width="88" height="88" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})"/><circle class="rim" r="45"/><path class="ico" pathLength="1" d="${ICONS[i]}" transform="scale(1.35)"/><text x="${lx}" y="${ly}" text-anchor="${an}">${STEPS[i][0]}</text>`;
       svg.querySelector('.nodes').appendChild(g); return g;
     });
     return { legs, nodeEls, rider: svg.querySelector('.rider') };
@@ -143,6 +147,8 @@
   function setStep(i) {
     if (i === cur) return; cur = i;
     document.getElementById('stepNum').textContent = String(i + 1).padStart(2, '0');
+    jbgImgs.forEach((im, k) => im.classList.toggle('on', k === i));
+    jnum.textContent = String(i + 1).padStart(2, '0'); jnum.classList.remove('swap'); void jnum.offsetWidth; jnum.classList.add('swap');
     document.getElementById('stepTitle').textContent = STEPS[i][1];
     document.getElementById('stepBody').textContent = STEPS[i][2];
     stepEl.classList.remove('swap'); void stepEl.offsetWidth; stepEl.classList.add('swap');
@@ -198,6 +204,7 @@
 
   /* ---------- One loop ---------- */
   function loop() { const vh = innerHeight; drawJourney(vh); drawPar(vh); drawChrome(); requestAnimationFrame(loop); }
+  jbgImgs.forEach((im) => { im.loading = 'eager'; });
   setStep(0); requestAnimationFrame(loop);
 
   /* ---------- Smooth anchor scrolling ---------- */
